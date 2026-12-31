@@ -25,9 +25,25 @@ Windows only. Written in Rust, runs on the CPU, and all tracking happens on your
 
 Niko, TWM and Expie from the pictures are **not included**. They are made from other people's models and are for personal use only. Add your own `.vrm` in the app window or put it in `assets/avatars/`.
 
-## Build and run
+## Download
 
-You need Rust and [OBS Studio](https://obsproject.com/) installed. OBS provides the virtual camera driver and does not have to be running. `windres` is optional and only adds the icon to the exe.
+1. Install [OBS Studio](https://obsproject.com/). It provides the virtual camera driver and does not have to be running.
+2. Install the [Visual C++ runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) if you don't have it yet.
+3. Get the zip from [Releases](https://github.com/niko-vr/avatar-cam/releases), unpack the whole folder and run `avatar-cam.exe`. Keep `assets` next to the exe.
+
+The exe is not signed, so Windows may show a SmartScreen warning on the first start.
+
+## Use
+
+1. Pick an avatar or add your own `.vrm`.
+2. Press **Start avatar** and look straight at the camera for two seconds with a calm face.
+3. Choose **OBS Virtual Camera** in your call app. Open Avatar Cam first, then turn the video on.
+
+The interface is in English and Russian. It follows the Windows language, and the button at the top switches it.
+
+## Build from source
+
+You need Rust and OBS Studio. `windres` is optional and only adds the icon to the exe.
 
 ```powershell
 git clone https://github.com/niko-vr/avatar-cam
@@ -35,12 +51,6 @@ cd avatar-cam
 cargo build --release -p avatar-app
 .\target\release\avatar-cam.exe
 ```
-
-1. Pick an avatar or add your own `.vrm`.
-2. Press **«Включить аватара»** (start) and look straight at the camera for two seconds with a calm face.
-3. Choose **OBS Virtual Camera** in your call app. Open Avatar Cam first, then turn the video on.
-
-The interface is in Russian for now.
 
 ## Known limits
 

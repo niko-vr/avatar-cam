@@ -2,6 +2,7 @@
 
 use crate::assets::{AvatarEntry, assets_dir, list_avatars};
 use crate::engine::{Command, Engine, spawn_thumbnails};
+use crate::lang::{self, tr};
 use crate::tracking::{Phase, TrackingHandle, TrackingOptions};
 use avatar_core::config::{AppConfig, parse_hex_color};
 use avatar_core::motion::MotionState;
@@ -71,6 +72,7 @@ impl AvatarApp {
 
         let assets = assets_dir();
         let config = AppConfig::load();
+        lang::init(&config.language);
         let avatars = all_avatars(&assets);
         let motion = Arc::new(Mutex::new(MotionState::default()));
         let wake = ctx.clone();
@@ -87,7 +89,7 @@ impl AvatarApp {
             [logo.width() as usize, logo.height() as usize],
             logo.as_raw(),
         );
-        let app = Self {
+        let mut app = Self {
             assets,
             cameras: list_cameras().unwrap_or_default(),
             mics: list_microphones(),
@@ -109,8 +111,9 @@ impl AvatarApp {
         app.apply_background();
         // On from the start: a site that finds the virtual camera silent falls back to the real one.
         app.engine.send(Command::VirtualCamera(app.config.use_vcam));
-        if let Some(a) = app.avatars.iter().find(|a| a.id() == app.config.avatar).or(app.avatars.first()) {
-            app.engine.send(Command::Avatar(a.clone()));
+        if let Some(a) = app.avatars.iter().find(|a| a.id() == app.config.avatar).or(app.avatars.first()).cloned() {
+            app.config.avatar = a.id();
+            app.engine.send(Command::Avatar(a));
         }
         Ok(app)
     }
@@ -132,7 +135,7 @@ impl AvatarApp {
 
     fn save(&mut self) {
         if let Err(e) = self.config.save() {
-            self.error = Some(format!("Настройки не сохранились: {e}"));
+            self.error = Some(format!("{}{e}", tr("Settings were not saved: ", "Настройки не сохранились: ")));
         }
     }
 
@@ -150,7 +153,7 @@ impl AvatarApp {
             Ok(h) => {
                 self.tracking = Some(h);
             }
-            Err(e) => self.error = Some(format!("Трекинг не запустился: {e}")),
+            Err(e) => self.error = Some(format!("{}{e}", tr("Tracking did not start: ", "Трекинг не запустился: "))),
         }
     }
 
@@ -185,7 +188,7 @@ impl AvatarApp {
         let target = dir.join(name);
         let copied = std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(path, &target));
         if let Err(e) = copied {
-            self.error = Some(format!("Файл не скопировался: {e}"));
+            self.error = Some(format!("{}{e}", tr("The file was not copied: ", "Файл не скопировался: ")));
             return;
         }
         self.avatars = all_avatars(&self.assets);
@@ -244,6 +247,16 @@ impl AvatarApp {
         ui.horizontal(|ui| {
             ui.add(egui::Image::new(&self.logo).fit_to_exact_size(vec2(36.0, 36.0)));
             ui.label(RichText::new("Avatar Cam").size(19.0).strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(12.0);
+                // Named in the language it switches to, so it can be found from either one.
+                let other = Button::new(tr("Русский", "English")).variant(ButtonVariant::Ghost).size(ButtonSize::Sm);
+                if ui.add(other.icon(lucide::LANGUAGES)).clicked() {
+                    lang::set_russian(!lang::is_russian());
+                    self.config.language = tr("en", "ru").into();
+                    self.save();
+                }
+            });
         });
         ui.add_space(8.0);
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
@@ -260,7 +273,7 @@ impl AvatarApp {
     }
 
     fn avatar_grid(&mut self, ui: &mut Ui) {
-        section(ui, "Аватар");
+        section(ui, tr("Avatar", "Аватар"));
         let t = theme(ui.ctx());
         let p = t.palette();
         let gap = 8.0;
@@ -293,7 +306,7 @@ impl AvatarApp {
                         None => {
                             painter.text(tile.center(), Align2::CENTER_CENTER, "+", FontId::proportional(30.0), p.muted_foreground);
                             add = response.clicked();
-                            "Свой .vrm".into()
+                            tr("Your .vrm", "Свой .vrm").into()
                         }
                     };
                     let stroke = if selected {
@@ -331,7 +344,7 @@ impl AvatarApp {
 
     fn devices(&mut self, ui: &mut Ui) {
         let width = ui.available_width();
-        let label = section(ui, "Камера");
+        let label = section(ui, tr("Camera", "Камера"));
         let names: Vec<&str> = self.cameras.iter().map(|c| c.name.as_str()).collect();
         let mut index = self
             .cameras
@@ -339,14 +352,14 @@ impl AvatarApp {
             .position(|c| c.index == self.config.camera_index)
             .unwrap_or(0);
         if names.is_empty() {
-            ui.label("Камера не найдена. Подключи её и перезапусти программу.");
+            ui.label(tr("No camera found. Connect one and restart the app.", "Камера не найдена. Подключи её и перезапусти программу."));
         } else if ui.add(Select::new("camera", &mut index, &names).width(width)).labelled_by(label).changed() {
             self.config.camera_index = self.cameras[index].index;
             self.restart();
         }
         ui.add_space(6.0);
-        let label = section(ui, "Микрофон");
-        let mut names = vec!["Системный по умолчанию"];
+        let label = section(ui, tr("Microphone", "Микрофон"));
+        let mut names = vec![tr("System default", "Системный по умолчанию")];
         names.extend(self.mics.iter().map(String::as_str));
         let mut index = self
             .config
@@ -361,37 +374,37 @@ impl AvatarApp {
     }
 
     fn motion_settings(&mut self, ui: &mut Ui) {
-        section(ui, "Движение");
-        if toggle(ui, "Губы по голосу", &mut self.config.lip_sync) {
+        section(ui, tr("Movement", "Движение"));
+        if toggle(ui, tr("Lip sync from voice", "Губы по голосу"), &mut self.config.lip_sync) {
             self.restart();
         }
-        if toggle(ui, "Двигаться всем телом", &mut self.config.follow_position) {
+        if toggle(ui, tr("Move the whole body", "Двигаться всем телом"), &mut self.config.follow_position) {
             self.save();
             if let Some(h) = &self.tracking {
                 h.set_follow_position(self.config.follow_position);
             }
         }
-        if toggle(ui, "Плечи и руки", &mut self.config.track_body) {
+        if toggle(ui, tr("Shoulders and arms", "Плечи и руки"), &mut self.config.track_body) {
             self.restart();
         }
-        if toggle(ui, "Двигаться как в зеркале", &mut self.config.mirror_motion) {
+        if toggle(ui, tr("Mirror my movement", "Двигаться как в зеркале"), &mut self.config.mirror_motion) {
             self.save();
             if let Some(h) = &self.tracking {
                 h.set_mirror(self.config.mirror_motion);
             }
         }
-        if toggle(ui, "Выводить в OBS Virtual Camera", &mut self.config.use_vcam) {
+        if toggle(ui, tr("Send to OBS Virtual Camera", "Выводить в OBS Virtual Camera"), &mut self.config.use_vcam) {
             self.save();
             self.engine.send(Command::VirtualCamera(self.config.use_vcam));
         }
     }
 
     fn background(&mut self, ui: &mut Ui) {
-        section(ui, "Фон");
+        section(ui, tr("Background", "Фон"));
         let width = ui.available_width();
         let mut mode = BACKGROUNDS.iter().position(|b| *b == self.config.background).unwrap_or(0);
         let mut changed = ui
-            .add(Tabs::new(&mut mode, &["Цвет", "Хромакей", "Картинка"]).width(width))
+            .add(Tabs::new(&mut mode, &[tr("Color", "Цвет"), tr("Green screen", "Хромакей"), tr("Image", "Картинка")]).width(width))
             .changed();
         self.config.background = BACKGROUNDS[mode].into();
         ui.add_space(4.0);
@@ -411,7 +424,7 @@ impl AvatarApp {
                             changed = true;
                         }
                     }
-                    changed |= ui.color_edit_button_srgb(&mut color).on_hover_text("Другой цвет").changed();
+                    changed |= ui.color_edit_button_srgb(&mut color).on_hover_text(tr("Another color", "Другой цвет")).changed();
                 });
                 self.config.background_color = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
             }
@@ -422,10 +435,10 @@ impl AvatarApp {
                     .as_ref()
                     .and_then(|p| Path::new(p).file_name())
                     .map(|n| n.to_string_lossy().to_string());
-                let label = name.unwrap_or_else(|| "Выбрать картинку".into());
+                let label = name.unwrap_or_else(|| tr("Choose an image", "Выбрать картинку").into());
                 if ui.add(Button::new(label).variant(ButtonVariant::Outline).icon(lucide::IMAGE)).clicked() {
                     let file = rfd::FileDialog::new()
-                        .add_filter("Картинка", &["png", "jpg", "jpeg"])
+                        .add_filter(tr("Image", "Картинка"), &["png", "jpg", "jpeg"])
                         .pick_file();
                     if let Some(p) = file {
                         self.config.background_image = Some(p.to_string_lossy().to_string());
@@ -483,20 +496,20 @@ impl AvatarApp {
 
     fn controls(&mut self, ui: &mut Ui) {
         if self.tracking.is_some() {
-            let stop = Button::new("Остановить").variant(ButtonVariant::Secondary).size(ButtonSize::Lg);
+            let stop = Button::new(tr("Stop", "Остановить")).variant(ButtonVariant::Secondary).size(ButtonSize::Lg);
             if ui.add(stop.icon(lucide::SQUARE)).clicked() {
                 self.stop();
                 return;
             }
-            let again = Button::new("Откалибровать").variant(ButtonVariant::Outline).size(ButtonSize::Lg);
-            let hint = "Посмотри прямо в камеру со спокойным лицом и нажми";
+            let again = Button::new(tr("Recalibrate", "Откалибровать")).variant(ButtonVariant::Outline).size(ButtonSize::Lg);
+            let hint = tr("Look straight at the camera with a calm face, then press", "Посмотри прямо в камеру со спокойным лицом и нажми");
             if ui.add(again.icon(lucide::LOCATE_FIXED)).on_hover_text(hint).clicked() {
                 if let Some(h) = &self.tracking {
                     h.recalibrate();
                 }
             }
         } else {
-            let start = Button::new("Включить аватара").size(ButtonSize::Lg).icon(lucide::PLAY);
+            let start = Button::new(tr("Start avatar", "Включить аватара")).size(ButtonSize::Lg).icon(lucide::PLAY);
             if ui.add_enabled(!self.cameras.is_empty(), start).clicked() {
                 self.start();
             }
@@ -510,24 +523,24 @@ impl AvatarApp {
             return;
         }
         let Some(h) = &self.tracking else {
-            ui.label(RichText::new("Нажми «Включить аватара» и смотри прямо в камеру").color(p.muted_foreground));
+            ui.label(RichText::new(tr("Press “Start avatar” and look straight at the camera", "Нажми «Включить аватара» и смотри прямо в камеру")).color(p.muted_foreground));
             return;
         };
         if h.phase() == Phase::Starting {
             ui.add(Spinner::new().size(18.0));
-            ui.label("Запускаю камеру");
+            ui.label(tr("Starting the camera", "Запускаю камеру"));
             return;
         }
         let face = self.motion.lock().unwrap().face_found;
         if !face {
-            ui.add(Badge::new("Лица не видно").variant(BadgeVariant::Destructive));
+            ui.add(Badge::new(tr("No face in view", "Лица не видно")).variant(BadgeVariant::Destructive));
         } else if h.calibrating() {
-            ui.add(Badge::new("Калибровка: смотри прямо").variant(BadgeVariant::Default));
+            ui.add(Badge::new(tr("Calibrating: look straight", "Калибровка: смотри прямо")).variant(BadgeVariant::Default));
         } else {
-            ui.add(Badge::new(format!("Лицо, {} к/с", h.face_fps())).variant(BadgeVariant::Secondary));
+            ui.add(Badge::new(format!("{}, {} {}", tr("Face", "Лицо"), h.face_fps(), tr("fps", "к/с"))).variant(BadgeVariant::Secondary));
         }
         if self.engine.vcam_on() {
-            ui.add(Badge::new("OBS Virtual Camera работает").variant(BadgeVariant::Secondary));
+            ui.add(Badge::new(tr("OBS Virtual Camera is on", "OBS Virtual Camera работает")).variant(BadgeVariant::Secondary));
         }
     }
 }
@@ -574,11 +587,11 @@ fn toggle(ui: &mut Ui, text: &str, value: &mut bool) -> bool {
 
 fn title(id: &str) -> String {
     match id {
-        "niko" => "Нико".into(),
+        "niko" => tr("Niko", "Нико").into(),
         "twm" => "TWM".into(),
         "expie" => "Expie".into(),
         "mika" => "Mika (2D)".into(),
-        "VRM1_Constraint_Twist_Sample" => "Пример VRM".into(),
+        "VRM1_Constraint_Twist_Sample" => tr("VRM sample", "Пример VRM").into(),
         other => other.chars().take(14).collect(),
     }
 }

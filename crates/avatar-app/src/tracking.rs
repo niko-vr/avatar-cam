@@ -3,6 +3,7 @@
 //! Every stage runs on its own thread and always takes the newest camera frame, so slow
 //! body inference never delays the face.
 
+use crate::lang::tr;
 use avatar_core::motion::{BodyPose, MotionState, Placement};
 use avatar_tracker::camera::CameraCapture;
 use avatar_tracker::frame::Frame;
@@ -194,7 +195,7 @@ impl TrackingHandle {
 fn camera_loop(s: &Shared, index: u32) {
     let mut camera = match CameraCapture::open(index) {
         Ok(c) => Some(c),
-        Err(e) => return s.fail(format!("Камера не открылась. Возможно, её занимает другая программа. ({e})")),
+        Err(e) => return s.fail(format!("{}({e})", tr("The camera did not open. Another program may be using it. ", "Камера не открылась. Возможно, её занимает другая программа. "))),
     };
     let mut seq = 0u64;
     let mut errors = 0u32;
@@ -223,7 +224,7 @@ fn camera_loop(s: &Shared, index: u32) {
                     continue;
                 }
                 if reopens == MAX_CAMERA_REOPENS {
-                    return s.fail(format!("Камера перестала отдавать кадры. ({e})"));
+                    return s.fail(format!("{}({e})", tr("The camera stopped sending frames. ", "Камера перестала отдавать кадры. ")));
                 }
                 log::warn!("camera stalled, reopening: {e}");
                 // Release the device before opening it again.
@@ -240,7 +241,7 @@ fn face_loop(s: &Shared, assets: &Path, options: &TrackingOptions) {
     let stage = runtime(assets).and_then(|env| FaceStage::load(env, &assets.join("models")));
     let mut stage = match stage {
         Ok(v) => v,
-        Err(e) => return s.fail(format!("Модели трекинга не загрузились. ({e})")),
+        Err(e) => return s.fail(format!("{}({e})", tr("The tracking models did not load. ", "Модели трекинга не загрузились. "))),
     };
     let mic = options.lip_sync.then(|| MicCapture::open(options.microphone.as_deref()));
     let mic = match mic {
@@ -268,7 +269,7 @@ fn face_loop(s: &Shared, assets: &Path, options: &TrackingOptions) {
         last = seq;
         let face = match stage.process(&frame, t) {
             Ok(f) => f,
-            Err(e) => return s.fail(format!("Ошибка трекинга лица. ({e})")),
+            Err(e) => return s.fail(format!("{}({e})", tr("Face tracking failed. ", "Ошибка трекинга лица. "))),
         };
         s.calibrating.store(face.calibrating, Ordering::Relaxed);
         {

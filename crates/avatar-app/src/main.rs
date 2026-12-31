@@ -6,6 +6,7 @@
 mod app;
 mod assets;
 mod engine;
+mod lang;
 mod probe;
 mod tracking;
 
@@ -91,11 +92,12 @@ fn show_error(e: &anyhow::Error) {
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
         .set_title("Avatar Cam")
-        .set_description(format!("Avatar Cam не запустился.\n\n{e:#}"))
+        .set_description(format!("{}\n\n{e:#}", lang::tr("Avatar Cam did not start.", "Avatar Cam не запустился.")))
         .show();
 }
 
 fn run_gui() -> Result<()> {
+    lang::init(&avatar_core::config::AppConfig::load().language);
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1240.0, 780.0])

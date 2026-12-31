@@ -3,6 +3,7 @@
 //! It lives on its own thread because the window stops repainting when it is minimised,
 //! while the virtual camera must keep running.
 
+use crate::lang::tr;
 use crate::assets::{AvatarEntry, AvatarKind};
 use avatar_core::motion::MotionState;
 use avatar_render::{Background, Renderer};
@@ -51,7 +52,7 @@ impl Engine {
             let result = Renderer::new(size.0, size.1)
                 .and_then(|renderer| run(renderer, size, fps.clamp(10, 60), &rx, &s, &motion, &wake));
             if let Err(e) = result {
-                *s.error.lock().unwrap() = Some(format!("Вывод остановлен: {e}"));
+                *s.error.lock().unwrap() = Some(format!("{}{e}", tr("Output stopped: ", "Вывод остановлен: ")));
                 s.vcam_on.store(false, Ordering::Relaxed);
                 wake();
             }
@@ -112,9 +113,9 @@ fn run(
             };
             let result = match command {
                 Command::Avatar(entry) => load_avatar(&mut renderer, &entry)
-                    .map_err(|e| format!("Аватар не загрузился: {e}")),
+                    .map_err(|e| format!("{}{e}", tr("The avatar did not load: ", "Аватар не загрузился: "))),
                 Command::Background(bg) => {
-                    renderer.set_background(bg).map_err(|e| format!("Фон не загрузился: {e}"))
+                    renderer.set_background(bg).map_err(|e| format!("{}{e}", tr("The background did not load: ", "Фон не загрузился: ")))
                 }
                 Command::VirtualCamera(true) if vcam.is_none() => {
                     match VirtualCamera::new(size.0, size.1, fps as f32) {
@@ -122,7 +123,7 @@ fn run(
                             vcam = Some(v);
                             Ok(())
                         }
-                        Err(e) => Err(format!("Виртуальная камера не включилась: {e}")),
+                        Err(e) => Err(format!("{}{e}", tr("The virtual camera did not start: ", "Виртуальная камера не включилась: "))),
                     }
                 }
                 Command::VirtualCamera(true) => Ok(()),

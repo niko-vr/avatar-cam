@@ -34,6 +34,8 @@ pub struct AppConfig {
     pub mirror_motion: bool,
     /// Send the picture to the OBS virtual camera while tracking runs.
     pub use_vcam: bool,
+    /// Interface language: `"en"`, `"ru"`, or empty to follow Windows.
+    pub language: String,
 }
 
 impl Default for AppConfig {
@@ -53,6 +55,7 @@ impl Default for AppConfig {
             fps: 30,
             mirror_motion: true,
             use_vcam: true,
+            language: String::new(),
         }
     }
 }
