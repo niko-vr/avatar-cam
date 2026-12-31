@@ -34,7 +34,7 @@ pub struct AppConfig {
     pub mirror_motion: bool,
     /// Send the picture to the OBS virtual camera while tracking runs.
     pub use_vcam: bool,
-    /// Interface language: `"en"`, `"ru"`, or empty to follow Windows.
+    /// Interface language: `"en"`, `"ru"`, or empty to follow the system.
     pub language: String,
 }
 
@@ -64,6 +64,12 @@ impl AppConfig {
     pub fn config_dir() -> PathBuf {
         if let Ok(appdata) = std::env::var("APPDATA") {
             PathBuf::from(appdata).join("avatar-cam")
+        } else if cfg!(target_os = "macos") {
+            if let Ok(home) = std::env::var("HOME") {
+                PathBuf::from(home).join("Library/Application Support/avatar-cam")
+            } else {
+                PathBuf::from(".avatar-cam")
+            }
         } else {
             PathBuf::from(".avatar-cam")
         }

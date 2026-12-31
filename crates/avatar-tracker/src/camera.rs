@@ -1,4 +1,4 @@
-//! Webcam capture through Windows Media Foundation (via nokhwa).
+//! Webcam capture through the platform camera API (via nokhwa).
 
 use crate::frame::Frame;
 use anyhow::{Context, Result, anyhow};
