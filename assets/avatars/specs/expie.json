@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "name": "Expie (stylized, scarf)",
+    "version": "1.0",
+    "authors": [
+      "Akittu"
+    ],
+    "licenseUrl": "https://example.com/personal-use"
+  },
+  "source": {
+    "height": 1.6,
+    "bodygroups": {
+      "Scarf": 1,
+      "Kevlar Vest": 1,
+      "Leg Pouch": 1,
+      "Right Leg Bandage": 1,
+      "Right Arm Bandage": 1,
+      "Left Arm Bandage": 1,
+      "Left Leg Bandage": 1
+    },
+    "skip_materials": [
+      "Blush"
+    ],
+    "textures": {
+      "eyes1": "eye1",
+      "jaw": "jawbasecolor"
+    },
+    "unlit": [
+      "eyes1"
+    ],
+    "split": [
+      "Blinks"
+    ],
+    "sink": {
+      "eyes1": 2
+    },
+    "texture_size": 2048
+  },
+  "humanoid": {
+    "hips": "ValveBiped.Bip01_Pelvis",
+    "spine": "ValveBiped.Bip01_Spine",
+    "chest": "ValveBiped.Bip01_Spine2",
+    "upperChest": "ValveBiped.Bip01_Spine4",
+    "neck": "ValveBiped.Bip01_Neck1",
+    "head": "ValveBiped.Bip01_Head1",
+    "jaw": "Jaw",
+    "leftEye": "Left_eye",
+    "rightEye": "Right_eye",
+    "leftShoulder": "ValveBiped.Bip01_L_Clavicle",
+    "leftUpperArm": "ValveBiped.Bip01_L_UpperArm",
+    "leftLowerArm": "ValveBiped.Bip01_L_Forearm",
+    "leftHand": "ValveBiped.Bip01_L_Hand",
+    "rightShoulder": "ValveBiped.Bip01_R_Clavicle",
+    "rightUpperArm": "ValveBiped.Bip01_R_UpperArm",
+    "rightLowerArm": "ValveBiped.Bip01_R_Forearm",
+    "rightHand": "ValveBiped.Bip01_R_Hand",
+    "leftUpperLeg": "ValveBiped.Bip01_L_Thigh",
+    "leftLowerLeg": "ValveBiped.Bip01_L_Calf",
+    "leftFoot": "ValveBiped.Bip01_L_Foot",
+    "leftToes": "ValveBiped.Bip01_L_Toe0",
+    "rightUpperLeg": "ValveBiped.Bip01_R_Thigh",
+    "rightLowerLeg": "ValveBiped.Bip01_R_Calf",
+    "rightFoot": "ValveBiped.Bip01_R_Foot",
+    "rightToes": "ValveBiped.Bip01_R_Toe0",
+    "leftThumbMetacarpal": "ValveBiped.Bip01_L_Finger0",
+    "leftThumbProximal": "ValveBiped.Bip01_L_Finger01",
+    "leftThumbDistal": "ValveBiped.Bip01_L_Finger02",
+    "leftIndexProximal": "ValveBiped.Bip01_L_Finger1",
+    "leftIndexIntermediate": "ValveBiped.Bip01_L_Finger11",
+    "leftIndexDistal": "ValveBiped.Bip01_L_Finger12",
+    "leftMiddleProximal": "ValveBiped.Bip01_L_Finger2",
+    "leftMiddleIntermediate": "ValveBiped.Bip01_L_Finger21",
+    "leftMiddleDistal": "ValveBiped.Bip01_L_Finger22",
+    "leftLittleProximal": "ValveBiped.Bip01_L_Finger3",
+    "leftLittleIntermediate": "ValveBiped.Bip01_L_Finger31",
+    "leftLittleDistal": "ValveBiped.Bip01_L_Finger32",
+    "rightThumbMetacarpal": "ValveBiped.Bip01_R_Finger0",
+    "rightThumbProximal": "ValveBiped.Bip01_R_Finger01",
+    "rightThumbDistal": "ValveBiped.Bip01_R_Finger02",
+    "rightIndexProximal": "ValveBiped.Bip01_R_Finger1",
+    "rightIndexIntermediate": "ValveBiped.Bip01_R_Finger11",
+    "rightIndexDistal": "ValveBiped.Bip01_R_Finger12",
+    "rightMiddleProximal": "ValveBiped.Bip01_R_Finger2",
+    "rightMiddleIntermediate": "ValveBiped.Bip01_R_Finger21",
+    "rightMiddleDistal": "ValveBiped.Bip01_R_Finger22",
+    "rightLittleProximal": "ValveBiped.Bip01_R_Finger3",
+    "rightLittleIntermediate": "ValveBiped.Bip01_R_Finger31",
+    "rightLittleDistal": "ValveBiped.Bip01_R_Finger32"
+  },
+  "expressions": {
+    "aa": [
+      [
+        "vrc.aa",
+        1
+      ]
+    ],
+    "ih": [
+      [
+        "vrc.ih",
+        1
+      ]
+    ],
+    "ou": [
+      [
+        "vrc.ou",
+        1
+      ]
+    ],
+    "ee": [
+      [
+        "vrc.ee",
+        1
+      ]
+    ],
+    "oh": [
+      [
+        "vrc.oh",
+        1
+      ]
+    ],
+    "blink": [
+      [
+        "Blinks",
+        1
+      ]
+    ],
+    "blinkLeft": [
+      [
+        "Blinks_L",
+        1
+      ]
+    ],
+    "blinkRight": [
+      [
+        "Blinks_R",
+        1
+      ]
+    ],
+    "blinkLeftHalf": [
+      [
+        "Blinks_L_half",
+        1
+      ]
+    ],
+    "blinkRightHalf": [
+      [
+        "Blinks_R_half",
+        1
+      ]
+    ],
+    "happy": [
+      [
+        "MouthSmileLeft",
+        1
+      ],
+      [
+        "MouthSmileRight",
+        1
+      ],
+      [
+        "EyeLidGleeL",
+        0.5
+      ],
+      [
+        "EyeLidGleeR",
+        0.5
+      ]
+    ],
+    "angry": [
+      [
+        "BrowDownLeft",
+        1
+      ],
+      [
+        "BrowDownRight",
+        1
+      ],
+      [
+        "EyeAngryLeft",
+        0.8
+      ],
+      [
+        "EyeAngryRight",
+        0.8
+      ]
+    ],
+    "sad": [
+      [
+        "MouthSadLeft",
+        0.8
+      ],
+      [
+        "MouthSadRight",
+        0.8
+      ],
+      [
+        "EyeSadLeft",
+        0.8
+      ],
+      [
+        "EyeSadRight",
+        0.8
+      ]
+    ],
+    "relaxed": [
+      [
+        "MouthSmileLeft",
+        0.5
+      ],
+      [
+        "MouthSmileRight",
+        0.5
+      ]
+    ],
+    "surprised": [
+      [
+        "EyebrowRaisedUpL",
+        1
+      ],
+      [
+        "EyebrowRaisedUpR",
+        1
+      ],
+      [
+        "BrowOuterUpLeft",
+        0.6
+      ],
+      [
+        "BrowOuterUpRight",
+        0.6
+      ]
+    ],
+    "neutral": []
+  }
+}

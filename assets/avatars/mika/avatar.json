@@ -1,0 +1,24 @@
+{
+  "name": "Mika",
+  "size": [1280, 720],
+  "head_pivot": [640, 380],
+  "layers": [
+    {"id": "hair_back", "file": "hair_back.png", "parallax": 0.15, "sway": 0.35},
+    {"id": "body", "file": "body.png", "parallax": 0.08, "sway": 0.10},
+    {"id": "face", "file": "face.png", "parallax": 0.55, "sway": 0.45},
+    {"id": "hair_front", "file": "hair_front.png", "parallax": 0.60, "sway": 0.50},
+    {"id": "eyes_open", "file": "eyes_open.png", "parallax": 0.62, "sway": 0.50, "blink": "open"},
+    {"id": "eyes_closed", "file": "eyes_closed.png", "parallax": 0.62, "sway": 0.50, "blink": "closed"},
+    {"id": "mouth_neutral", "file": "mouth_neutral.png", "parallax": 0.62, "sway": 0.50, "mouth": "neutral"},
+    {"id": "mouth_a", "file": "mouth_a.png", "parallax": 0.62, "sway": 0.50, "mouth": "a"},
+    {"id": "mouth_i", "file": "mouth_i.png", "parallax": 0.62, "sway": 0.50, "mouth": "i"},
+    {"id": "mouth_u", "file": "mouth_u.png", "parallax": 0.62, "sway": 0.50, "mouth": "u"},
+    {"id": "mouth_e", "file": "mouth_e.png", "parallax": 0.62, "sway": 0.50, "mouth": "e"},
+    {"id": "mouth_o", "file": "mouth_o.png", "parallax": 0.62, "sway": 0.50, "mouth": "o"},
+    {"id": "emotion_happy", "file": "emotion_happy.png", "parallax": 0.62, "sway": 0.50, "emotion": "happy"},
+    {"id": "emotion_angry", "file": "emotion_angry.png", "parallax": 0.62, "sway": 0.50, "emotion": "angry"},
+    {"id": "emotion_sad", "file": "emotion_sad.png", "parallax": 0.62, "sway": 0.50, "emotion": "sad"},
+    {"id": "emotion_surprised", "file": "emotion_surprised.png", "parallax": 0.62, "sway": 0.50, "emotion": "surprised"},
+    {"id": "emotion_relaxed", "file": "emotion_relaxed.png", "parallax": 0.62, "sway": 0.50, "emotion": "relaxed"}
+  ]
+}

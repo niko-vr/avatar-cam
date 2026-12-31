@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "name": "Niko (OneShot) v6.0.3",
+    "version": "1.0",
+    "authors": ["pungsun3497"],
+    "licenseUrl": "https://example.com/personal-use"
+  },
+  "materials": {
+    "main": { "baseColorFactor": [1.0, 1.0, 1.0, 1.0] },
+    "Metal": { "baseColorFactor": [0.75, 0.75, 0.8, 1.0] }
+  },
+  "humanoid": {
+    "hips": "pelvis",
+    "spine": "spine",
+    "chest": "chest",
+    "upperChest": "upper_chest",
+    "neck": "neck",
+    "head": "head",
+    "leftEye": "eye.L",
+    "rightEye": "eye.R",
+    "leftShoulder": "shoulder.L",
+    "leftUpperArm": "upper_arm.L",
+    "leftLowerArm": "lower_arm.L",
+    "leftHand": "hand.L",
+    "rightShoulder": "shoulder.R",
+    "rightUpperArm": "upper_arm.R",
+    "rightLowerArm": "lower_arm.R",
+    "rightHand": "hand.R",
+    "leftUpperLeg": "upper_leg.L",
+    "leftLowerLeg": "lower_leg.L",
+    "leftFoot": "foot.L",
+    "leftToes": "toe.L",
+    "rightUpperLeg": "upper_leg.R",
+    "rightLowerLeg": "lower_leg.R",
+    "rightFoot": "foot.R",
+    "rightToes": "toe.R"
+  },
+  "expressions": {
+    "aa": [["a", 1.0]],
+    "ih": [["i", 1.0]],
+    "ou": [["u", 1.0]],
+    "ee": [["e", 1.0]],
+    "oh": [["o", 1.0]],
+    "blink": [["ClosedEyes", 1.0]],
+    "blinkLeft": [["ClosedEyes", 0.5]],
+    "blinkRight": [["ClosedEyes", 0.5]],
+    "happy": [[":)", 1.0], ["SmileEyes", 1.0]],
+    "angry": [[":<", 1.0], ["eyebrow_shape", 1.0]],
+    "sad": [[":<", 1.0]],
+    "relaxed": [["HalfClosedEyes", 1.0], [":)", 0.5]],
+    "surprised": [["suprized", 1.0], ["jaw_down", 0.5]],
+    "neutral": []
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "avatar-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+avatar-core = { path = "../avatar-core" }
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+wgpu.workspace = true
+image.workspace = true
+nalgebra = "0.33"
+gltf = { version = "1.4", default-features = false, features = ["utils", "names", "import", "extensions"] }
+pollster = "0.4"

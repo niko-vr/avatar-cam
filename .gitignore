@@ -1,0 +1,9 @@
+/target
+/_tmp
+
+
+/models-src
+
+# 3D avatars stay on the machine and never go to git.
+*.vrm
+*.glb
