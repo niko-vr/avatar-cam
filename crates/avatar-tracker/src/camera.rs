@@ -1,4 +1,4 @@
-//! Webcam capture through Windows Media Foundation (via nokhwa).
+//! Webcam capture through the native camera API (via nokhwa).
 
 use crate::frame::Frame;
 use anyhow::{Context, Result, anyhow};
@@ -21,6 +21,7 @@ pub fn list_cameras() -> Result<Vec<CameraEntry>> {
     let infos = query(ApiBackend::Auto).context("query camera devices")?;
     Ok(infos
         .into_iter()
+        .filter(|i| !is_virtual_camera(&i.human_name()))
         .map(|i| CameraEntry {
             index: i.index().as_index().unwrap_or(0) as u32,
             name: i.human_name(),
@@ -102,4 +103,14 @@ impl Drop for CameraCapture {
     fn drop(&mut self) {
         let _ = self.camera.stop_stream();
     }
+}
+
+/// Loopback devices are outputs, not webcams.
+fn is_virtual_camera(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    name.contains("avatar cam")
+        || name.contains("obs virtual")
+        || name.contains("v4l2 loopback")
+        || name.contains("v4l2loopback")
+        || name.contains("dummy video device")
 }

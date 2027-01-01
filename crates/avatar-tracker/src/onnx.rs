@@ -5,10 +5,21 @@ use ort::environment::Environment;
 use ort::session::Session;
 use std::path::Path;
 
-/// Load `onnxruntime.dll` from `dll` and create the shared environment.
-pub fn init_runtime(dll: &Path) -> Result<Environment> {
-    let builder = ort::environment::init_from(dll)
-        .map_err(|e| anyhow!("load onnxruntime from {}: {e}", dll.display()))?;
+/// File name of the bundled ONNX Runtime shared library.
+pub fn runtime_library_name() -> &'static str {
+    if cfg!(windows) {
+        "onnxruntime.dll"
+    } else if cfg!(target_os = "macos") {
+        "libonnxruntime.dylib"
+    } else {
+        "libonnxruntime.so"
+    }
+}
+
+/// Load the ONNX Runtime library from `lib` and create the shared environment.
+pub fn init_runtime(lib: &Path) -> Result<Environment> {
+    let builder = ort::environment::init_from(lib)
+        .map_err(|e| anyhow!("load onnxruntime from {}: {e}", lib.display()))?;
     builder
         .with_name("avatar-cam")
         .build()

@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static RUSSIAN: AtomicBool = AtomicBool::new(false);
 
-/// Apply the saved choice (`"en"` or `"ru"`); anything else follows Windows.
+/// Apply the saved choice (`"en"` or `"ru"`); anything else follows the system.
 /// `AVATAR_CAM_LANG` overrides both.
 pub fn init(saved: &str) {
     let forced = std::env::var("AVATAR_CAM_LANG").ok();
@@ -37,5 +37,18 @@ fn system_is_russian() -> bool {
         id & 0x3ff == LANG_RUSSIAN
     }
     #[cfg(not(windows))]
-    false
+    {
+        for key in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+            if let Ok(value) = std::env::var(key) {
+                let value = value.to_ascii_lowercase();
+                if value.starts_with("ru") {
+                    return true;
+                }
+                if !value.is_empty() && value != "c" && value != "posix" {
+                    return false;
+                }
+            }
+        }
+        false
+    }
 }

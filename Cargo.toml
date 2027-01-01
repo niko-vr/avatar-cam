@@ -6,8 +6,9 @@ members = [
     "crates/avatar-tracker",
     "crates/avatar-render",
     "crates/avatar-app",
-    "crates/avatar-assets-gen",
 ]
+# crates/avatar-assets-gen is left out of the workspace: its vformats crate
+# is no longer on crates.io, and the app itself does not need that helper.
 
 [workspace.package]
 version = "0.1.0"

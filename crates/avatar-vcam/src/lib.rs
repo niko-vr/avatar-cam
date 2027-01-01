@@ -1,15 +1,27 @@
-//! Direct writer for the OBS Virtual Camera shared-memory queue (`OBSVirtualCamVideo`).
+//! Virtual camera output.
 //!
-//! The protocol mirrors OBS Studio's `plugins/win-dshow/shared-memory-queue.c`:
-//! a 80-byte header followed by three aligned NV12 frame slots, each with a
-//! 32-byte header holding a 100-ns timestamp. OBS Studio itself does not need
+//! On Windows this fills the OBS Virtual Camera shared-memory queue
+//! (`OBSVirtualCamVideo`), matching OBS Studio's
+//! `plugins/win-dshow/shared-memory-queue.c`. OBS Studio itself does not need
 //! to be running: the DirectShow filter installed by OBS reads this mapping.
+//!
+//! On Linux this writes frames to a v4l2loopback device, which other apps
+//! open as a normal camera.
 
 use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum VcamError {
-    #[error("OBS Virtual Camera is not installed (OBSVirtualCamVideo mapping unavailable)")]
+    #[cfg_attr(
+        target_os = "linux",
+        error(
+            "virtual camera is not available (load v4l2loopback: sudo modprobe v4l2loopback devices=1 exclusive_caps=1 card_label=\"Avatar Cam\")"
+        )
+    )]
+    #[cfg_attr(
+        not(target_os = "linux"),
+        error("OBS Virtual Camera is not installed (OBSVirtualCamVideo mapping unavailable)")
+    )]
     NotInstalled,
     #[error("OBS Virtual Camera is already in use by another process")]
     AlreadyInUse,
@@ -17,7 +29,7 @@ pub enum VcamError {
     FrameSize { expected: usize, actual: usize },
     #[error("invalid dimensions {0}x{1}: width and height must be even and non-zero")]
     InvalidDimensions(u32, u32),
-    #[error("shared memory error: {0}")]
+    #[error("virtual camera error: {0}")]
     SharedMemory(String),
 }
 
@@ -350,6 +362,11 @@ mod win {
 
 #[cfg(windows)]
 pub use win::{VirtualCamera, obs_installed};
+
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::{VirtualCamera, device_path, obs_installed};
 
 #[cfg(test)]
 mod tests {

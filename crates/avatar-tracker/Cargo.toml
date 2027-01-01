@@ -12,7 +12,12 @@ serde.workspace = true
 serde_json.workspace = true
 log.workspace = true
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-31"] }
-nokhwa = { version = "0.10.11", default-features = false, features = ["input-msmf", "decoding"] }
 cpal = "0.15"
 nalgebra = "0.33"
 image.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+nokhwa = { version = "0.10.11", default-features = false, features = ["input-msmf", "decoding"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nokhwa = { version = "0.10.11", default-features = false, features = ["input-v4l", "decoding"] }

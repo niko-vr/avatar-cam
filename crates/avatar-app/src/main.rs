@@ -33,7 +33,7 @@ enum Command {
     Gui,
     /// List bundled avatars, cameras and microphones.
     List,
-    /// Test the OBS virtual camera shared memory with a test pattern.
+    /// Test the virtual camera with a test pattern.
     ProbeVcam {
         #[arg(long, default_value_t = 1280)]
         width: u32,
@@ -129,12 +129,22 @@ fn cmd_list() -> Result<()> {
     for (i, m) in list_microphones().iter().enumerate() {
         println!("  {i}: {m}");
     }
+    #[cfg(target_os = "linux")]
+    {
+        match avatar_vcam::device_path() {
+            Some(path) => println!("virtual camera: {}", path.display()),
+            None => println!(
+                "virtual camera: not available (load v4l2loopback, see README)"
+            ),
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
     println!("OBS Virtual Camera installed: {}", avatar_vcam::obs_installed());
     Ok(())
 }
 
 fn cmd_probe_vcam(width: u32, height: u32, fps: u32, frames: u32) -> Result<()> {
-    let mut vcam = VirtualCamera::new(width, height, fps as f32).context("open OBS virtual camera")?;
+    let mut vcam = VirtualCamera::new(width, height, fps as f32).context("open virtual camera")?;
     println!("vcam opened {width}x{height}@{fps}");
     let mut rgba = vec![0u8; (width * height * 4) as usize];
     for f in 0..frames {

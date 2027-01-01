@@ -24,6 +24,22 @@ use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
+fn vcam_toggle_label() -> (&'static str, &'static str) {
+    if cfg!(target_os = "linux") {
+        ("Send to virtual camera", "Выводить в виртуальную камеру")
+    } else {
+        ("Send to OBS Virtual Camera", "Выводить в OBS Virtual Camera")
+    }
+}
+
+fn vcam_on_label() -> (&'static str, &'static str) {
+    if cfg!(target_os = "linux") {
+        ("Virtual camera is on", "Виртуальная камера работает")
+    } else {
+        ("OBS Virtual Camera is on", "OBS Virtual Camera работает")
+    }
+}
+
 const SIDEBAR: f32 = 340.0;
 const THUMB_PX: u32 = 192;
 const THUMB_BG: [u8; 3] = [38, 38, 44];
@@ -393,7 +409,7 @@ impl AvatarApp {
                 h.set_mirror(self.config.mirror_motion);
             }
         }
-        if toggle(ui, tr("Send to OBS Virtual Camera", "Выводить в OBS Virtual Camera"), &mut self.config.use_vcam) {
+        if toggle(ui, tr(vcam_toggle_label().0, vcam_toggle_label().1), &mut self.config.use_vcam) {
             self.save();
             self.engine.send(Command::VirtualCamera(self.config.use_vcam));
         }
@@ -540,7 +556,7 @@ impl AvatarApp {
             ui.add(Badge::new(format!("{}, {} {}", tr("Face", "Лицо"), h.face_fps(), tr("fps", "к/с"))).variant(BadgeVariant::Secondary));
         }
         if self.engine.vcam_on() {
-            ui.add(Badge::new(tr("OBS Virtual Camera is on", "OBS Virtual Camera работает")).variant(BadgeVariant::Secondary));
+            ui.add(Badge::new(tr(vcam_on_label().0, vcam_on_label().1)).variant(BadgeVariant::Secondary));
         }
     }
 }

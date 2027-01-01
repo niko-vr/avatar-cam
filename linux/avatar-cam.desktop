@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Avatar Cam
+Comment=Camera-driven avatar for a virtual camera
+Exec=avatar-cam
+Icon=avatar-cam
+Terminal=false
+Categories=AudioVideo;Video;
+StartupNotify=true
