@@ -42,7 +42,18 @@ fn system_is_russian() -> bool {
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        locale_is_russian(std::env::var("LANG").ok().as_deref())
+        for key in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+            if locale_is_russian(std::env::var(key).ok().as_deref()) {
+                return true;
+            }
+            if let Ok(value) = std::env::var(key) {
+                let value = value.to_ascii_lowercase();
+                if !value.is_empty() && value != "c" && value != "posix" {
+                    return false;
+                }
+            }
+        }
+        false
     }
 }
 

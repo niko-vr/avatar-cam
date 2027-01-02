@@ -10,8 +10,8 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/target/release/avatar-cam" "$app/Contents/MacOS/avatar-cam"
 cp "$root/macos/Info.plist" "$app/Contents/Info.plist"
 cp -R "$root/assets" "$app/Contents/Resources/assets"
-# Drop the Windows runtime from the Mac bundle.
-rm -f "$app/Contents/Resources/assets/runtime/"*.dll
+# Drop the Windows and Linux runtimes from the Mac bundle.
+rm -f "$app/Contents/Resources/assets/runtime/"*.dll "$app/Contents/Resources/assets/runtime/"*.so
 if command -v sips >/dev/null && command -v iconutil >/dev/null; then
   iconset="$root/target/release/AppIcon.iconset"
   rm -rf "$iconset"

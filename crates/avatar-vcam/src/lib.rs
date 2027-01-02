@@ -1,15 +1,25 @@
-//! Writer for the OBS Virtual Camera.
+//! Virtual camera output.
 //!
-//! On Windows this fills the shared-memory queue `OBSVirtualCamVideo`, matching
-//! OBS Studio's `plugins/win-dshow/shared-memory-queue.c`. On macOS it writes
-//! frames into the sink stream of the OBS camera extension. OBS Studio itself
-//! does not need to be running on either system.
+//! On Windows this fills the OBS Virtual Camera shared-memory queue
+//! (`OBSVirtualCamVideo`), matching OBS Studio's
+//! `plugins/win-dshow/shared-memory-queue.c`. On macOS it writes frames into
+//! the sink stream of the OBS camera extension. On Linux it writes frames to a
+//! v4l2loopback device, which other apps open as a normal camera.
 
 use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum VcamError {
-    #[error("OBS Virtual Camera is not installed")]
+    #[cfg_attr(
+        target_os = "linux",
+        error(
+            "virtual camera is not available (load v4l2loopback: sudo modprobe v4l2loopback devices=1 exclusive_caps=1 card_label=\"Avatar Cam\")"
+        )
+    )]
+    #[cfg_attr(
+        not(target_os = "linux"),
+        error("OBS Virtual Camera is not installed")
+    )]
     NotInstalled,
     #[error("OBS Virtual Camera is already in use by another process")]
     AlreadyInUse,
@@ -350,6 +360,11 @@ mod win {
 
 #[cfg(windows)]
 pub use win::{VirtualCamera, obs_installed};
+
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::{VirtualCamera, device_path, obs_installed};
 
 #[cfg(target_os = "macos")]
 mod macos;

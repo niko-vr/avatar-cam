@@ -70,6 +70,14 @@ impl AppConfig {
             } else {
                 PathBuf::from(".avatar-cam")
             }
+        } else if cfg!(target_os = "linux") {
+            if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
+                PathBuf::from(xdg).join("avatar-cam")
+            } else if let Ok(home) = std::env::var("HOME") {
+                PathBuf::from(home).join(".config/avatar-cam")
+            } else {
+                PathBuf::from(".avatar-cam")
+            }
         } else {
             PathBuf::from(".avatar-cam")
         }
