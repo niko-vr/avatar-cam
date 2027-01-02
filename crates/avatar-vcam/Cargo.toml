@@ -19,3 +19,6 @@ windows-sys = { version = "0.59", features = [
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
 log.workspace = true
+
+[build-dependencies]
+cc = "1"

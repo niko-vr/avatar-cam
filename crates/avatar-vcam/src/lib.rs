@@ -2,11 +2,9 @@
 //!
 //! On Windows this fills the OBS Virtual Camera shared-memory queue
 //! (`OBSVirtualCamVideo`), matching OBS Studio's
-//! `plugins/win-dshow/shared-memory-queue.c`. OBS Studio itself does not need
-//! to be running: the DirectShow filter installed by OBS reads this mapping.
-//!
-//! On Linux this writes frames to a v4l2loopback device, which other apps
-//! open as a normal camera.
+//! `plugins/win-dshow/shared-memory-queue.c`. On macOS it writes frames into
+//! the sink stream of the OBS camera extension. On Linux it writes frames to a
+//! v4l2loopback device, which other apps open as a normal camera.
 
 use thiserror::Error;
 
@@ -20,7 +18,7 @@ pub enum VcamError {
     )]
     #[cfg_attr(
         not(target_os = "linux"),
-        error("OBS Virtual Camera is not installed (OBSVirtualCamVideo mapping unavailable)")
+        error("OBS Virtual Camera is not installed")
     )]
     NotInstalled,
     #[error("OBS Virtual Camera is already in use by another process")]
@@ -367,6 +365,11 @@ pub use win::{VirtualCamera, obs_installed};
 mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::{VirtualCamera, device_path, obs_installed};
+
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{VirtualCamera, obs_installed};
 
 #[cfg(test)]
 mod tests {

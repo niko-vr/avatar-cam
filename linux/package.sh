@@ -22,8 +22,8 @@ mkdir -p "$stage/assets"
 cp "$root/target/release/avatar-cam" "$stage/avatar-cam"
 chmod +x "$stage/avatar-cam"
 cp -R "$root/assets/." "$stage/assets/"
-# The Windows runtime is not used on Linux.
-rm -f "$stage/assets/runtime/"*.dll
+# Windows and macOS runtime libraries are not used on Linux.
+rm -f "$stage/assets/runtime/"*.dll "$stage/assets/runtime/"*.dylib
 cp "$root/linux/avatar-cam.desktop" "$stage/avatar-cam.desktop"
 cp "$root/linux/start.sh" "$stage/start.sh"
 chmod +x "$stage/start.sh"

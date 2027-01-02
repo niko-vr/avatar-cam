@@ -1,14 +1,30 @@
 //! Embed the application icon into the Windows executable.
+//! On macOS, attach an Info.plist so the camera and microphone prompts can appear.
 
 use std::path::Path;
 use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
+    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+
+    if target_os == "macos" {
+        let plist = Path::new(&manifest).join("../../macos/Info.plist");
+        println!("cargo:rerun-if-changed={}", plist.display());
+        if plist.exists() {
+            println!("cargo:rustc-link-arg=-sectcreate");
+            println!("cargo:rustc-link-arg=__TEXT");
+            println!("cargo:rustc-link-arg=__info_plist");
+            println!("cargo:rustc-link-arg={}", plist.display());
+        }
         return;
     }
-    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
+
+    if target_os != "windows" {
+        return;
+    }
+
     let icon = Path::new(&manifest).join("../../assets/icon.ico");
     println!("cargo:rerun-if-changed={}", icon.display());
     if !icon.exists() {
