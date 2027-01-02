@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-/// Locate the `assets` directory (models, runtime DLL, bundled avatars).
+/// Locate the `assets` directory (models, runtime library, bundled avatars).
 pub fn assets_dir() -> PathBuf {
     if let Ok(p) = std::env::var("AVATAR_CAM_ASSETS") {
         let p = PathBuf::from(p);
@@ -14,6 +14,7 @@ pub fn assets_dir() -> PathBuf {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             candidates.push(dir.join("assets"));
+            candidates.push(dir.join("../Resources/assets"));
             candidates.push(dir.join("../../assets"));
             candidates.push(dir.join("../../../assets"));
         }

@@ -4,7 +4,7 @@
 
 Аватар вместо веб-камеры: камера следит за лицом, мимикой, головой, руками и голосом, а в **OBS Virtual Camera** уходит готовый кадр с 2D- или 3D-аватаром. В Discord, Telegram, Zoom и браузере выбираешь «OBS Virtual Camera» — собеседник видит аватара, а не тебя.
 
-Написано на чистом Rust (без Electron, Node.js, Python, LiveKit, ZeroTier и Docker). Один `.exe`, всё считается локально на CPU.
+Написано на чистом Rust (без Electron, Node.js, Python, LiveKit, ZeroTier и Docker). Работает на Windows и macOS (Apple Silicon), всё считается локально на CPU.
 
 ## Что умеет
 
@@ -18,19 +18,19 @@
 - **Два типа аватаров**:
   - **3D VRM** (VRM 1.0 и 0.x): скиннинг, морф-таргеты, toon-шейдинг, поворот головы/шеи/глаз, руки по позе, мимика и липсинк;
   - **2D / 2.5D** из слоёв PNG: параллакс и покачивание от наклона головы, слои моргания, формы рта и эмоций.
-- **Виртуальная камера**: пишет NV12-кадры в разделяемую память **OBS Virtual Camera** (OBS Studio при этом запускать не нужно).
+- **Виртуальная камера**: на Windows пишет NV12-кадры в разделяемую память **OBS Virtual Camera**, на Mac — во входной поток расширения камеры OBS. OBS Studio при этом запускать не нужно.
 - **Фон**: хромакей (зелёный), любой цвет или картинка.
 - **Окно на egui + shadcn-egui**: карточки аватаров, камера, микрофон, фон, одна кнопка запуска. Вывод в камеру идёт отдельным потоком и не зависит от окна: его можно свернуть.
 
 ## Скачать
 
-1. Установи [OBS Studio](https://obsproject.com/): из него нужен драйвер виртуальной камеры, запускать OBS не надо.
-2. Установи [Visual C++ runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), если его ещё нет.
-3. Скачай zip из [Releases](https://github.com/niko-vr/avatar-cam/releases), распакуй папку целиком и запусти `avatar-cam.exe`. Папка `assets` должна лежать рядом.
+1. Установи [OBS Studio](https://obsproject.com/): из него нужна виртуальная камера, держать OBS открытым не надо. На Mac один раз открой OBS и разреши расширение камеры, если система спросит.
+2. На Windows установи [Visual C++ runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), если его ещё нет.
+3. Скачай zip из [Releases](https://github.com/niko-vr/avatar-cam/releases), распакуй папку целиком и запусти `avatar-cam.exe` на Windows или `Avatar Cam.app` на Mac. Папка `assets` должна лежать рядом.
 
-Программа не подписана, поэтому при первом запуске Windows может показать предупреждение SmartScreen.
+Программа для Windows не подписана, поэтому при первом запуске может появиться предупреждение SmartScreen. Сборка для Mac рассчитана на Apple Silicon и macOS 13 или новее.
 
-Интерфейс на русском и английском: язык берётся из Windows, переключается кнопкой вверху окна.
+Интерфейс на русском и английском: язык берётся из системы, переключается кнопкой вверху окна. На Mac при первом запуске разреши доступ к камере и микрофону.
 
 ## Сборка из исходников
 
@@ -41,6 +41,17 @@ cargo build --release -p avatar-app
 .\target\release\avatar-cam.exe
 ```
 
+На Mac:
+
+```sh
+git clone https://github.com/niko-vr/avatar-cam
+cd avatar-cam
+cargo build --release -p avatar-app
+./target/release/avatar-cam
+```
+
+Скрипт `macos/bundle.sh` собирает `Avatar Cam.app` и кладёт `assets` внутрь бандла.
+
 В окне:
 
 1. Выбери аватара (или добавь свой `.vrm`).
@@ -49,7 +60,7 @@ cargo build --release -p avatar-app
 
 Сел иначе — нажми **«Откалибровать»**.
 
-Если камера не открывается или показывает заглушку — проверь, что она не занята другим приложением и разрешена в параметрах Windows (Конфиденциальность → Камера).
+Если камера не открывается или показывает заглушку — проверь, что она не занята другим приложением и разрешена в параметрах конфиденциальности: на Windows это «Конфиденциальность → Камера», на Mac — «Системные настройки → Конфиденциальность и безопасность → Камера».
 
 ### Команды для проверки без окна
 
@@ -70,7 +81,7 @@ avatar-cam render avatar.vrm out.png  # отрендерить аватар в P
   фильтры One Euro, калибровка нейтрали, возврат к покою ─► MotionState
         ▼
   вывод с постоянной частотой (wgpu, без окна)                          [поток]
-        ├─► RGBA → NV12 → OBS Virtual Camera (разделяемая память)
+        ├─► RGBA → OBS Virtual Camera (NV12 на Windows, BGRA на Mac)
         └─► предпросмотр в окне
 ```
 
@@ -83,14 +94,17 @@ avatar-cam render avatar.vrm out.png  # отрендерить аватар в P
 ```text
 crates/
   avatar-core/        MotionState, фильтры, липсинк, маппинг выражений, конфиг, формат 2D-аватара
-  avatar-tracker/     камера (nokhwa/MSMF), микрофон (cpal), ONNX-пайплайны лица и тела
+  avatar-tracker/     камера (nokhwa: MSMF на Windows, AVFoundation на Mac), микрофон (cpal), ONNX-пайплайны лица и тела
   avatar-render/      wgpu-рендерер: 2D-слои и VRM (загрузка glTF+VRM, скиннинг, морфы, toon)
-  avatar-vcam/        запись кадров в OBS Virtual Camera (Windows shared memory)
+  avatar-vcam/        запись кадров в OBS Virtual Camera
   avatar-app/         окно (eframe/egui) и CLI
   avatar-assets-gen/  генератор mika, иконки, импорт моделей Source (mdl_import), сборка VRM (vrm_pack)
 assets/
   icon.ico / icon.png  иконка приложения (портрет Niko, собирается gen_icon)
-  runtime/            onnxruntime.dll (ONNX Runtime 1.31, MIT)
+  runtime/            onnxruntime.dll и libonnxruntime.dylib (ONNX Runtime 1.31, MIT)
+macos/
+  Info.plist          описание бандла и тексты запросов камеры и микрофона
+  bundle.sh           сборка Avatar Cam.app
   models/             ONNX-модели MediaPipe (Apache-2.0)
   avatars/mika/       2D-аватар: avatar.json + 17 PNG-слоёв
   avatars/specs/      JSON-описания для сборки VRM из GLB (vrm_pack)

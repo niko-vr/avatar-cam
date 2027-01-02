@@ -32,7 +32,7 @@ pub fn runtime(assets: &Path) -> anyhow::Result<&'static Environment> {
     if let Some(env) = ENV.get() {
         return Ok(env);
     }
-    let env = init_runtime(&assets.join("runtime").join("onnxruntime.dll"))?;
+    let env = init_runtime(&assets.join("runtime").join(avatar_tracker::onnx::runtime_library_name()))?;
     Ok(ENV.get_or_init(|| env))
 }
 

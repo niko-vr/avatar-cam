@@ -1,7 +1,7 @@
 //! Avatar Cam: camera-driven avatar for the OBS virtual camera.
 
 // No console window when started from Explorer; CLI commands attach to the calling terminal.
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
 mod assets;

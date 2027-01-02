@@ -1,15 +1,15 @@
-//! Direct writer for the OBS Virtual Camera shared-memory queue (`OBSVirtualCamVideo`).
+//! Writer for the OBS Virtual Camera.
 //!
-//! The protocol mirrors OBS Studio's `plugins/win-dshow/shared-memory-queue.c`:
-//! a 80-byte header followed by three aligned NV12 frame slots, each with a
-//! 32-byte header holding a 100-ns timestamp. OBS Studio itself does not need
-//! to be running: the DirectShow filter installed by OBS reads this mapping.
+//! On Windows this fills the shared-memory queue `OBSVirtualCamVideo`, matching
+//! OBS Studio's `plugins/win-dshow/shared-memory-queue.c`. On macOS it writes
+//! frames into the sink stream of the OBS camera extension. OBS Studio itself
+//! does not need to be running on either system.
 
 use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum VcamError {
-    #[error("OBS Virtual Camera is not installed (OBSVirtualCamVideo mapping unavailable)")]
+    #[error("OBS Virtual Camera is not installed")]
     NotInstalled,
     #[error("OBS Virtual Camera is already in use by another process")]
     AlreadyInUse,
@@ -17,7 +17,7 @@ pub enum VcamError {
     FrameSize { expected: usize, actual: usize },
     #[error("invalid dimensions {0}x{1}: width and height must be even and non-zero")]
     InvalidDimensions(u32, u32),
-    #[error("shared memory error: {0}")]
+    #[error("virtual camera error: {0}")]
     SharedMemory(String),
 }
 
@@ -350,6 +350,11 @@ mod win {
 
 #[cfg(windows)]
 pub use win::{VirtualCamera, obs_installed};
+
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{VirtualCamera, obs_installed};
 
 #[cfg(test)]
 mod tests {

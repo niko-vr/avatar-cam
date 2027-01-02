@@ -1,4 +1,4 @@
-//! Microphone capture and lip-sync analysis (via cpal / WASAPI).
+//! Microphone capture and lip-sync analysis (via cpal).
 
 use anyhow::{Context, Result, anyhow};
 use avatar_core::LipSync;
